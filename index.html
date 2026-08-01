@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinguaFlip</title>
+    <style>
+        body {
+            background-color: #B1DDC6;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* --- AUTHENTICATION (LOGIN/REGISTER) SCREEN --- */
+        #auth-screen {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        #auth-screen h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .auth-input {
+            width: 80%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .auth-btn {
+            background-color: #91c2af;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: 0.3s;
+        }
+
+        .auth-btn:hover {
+            background-color: #79a896;
+        }
+
+        /* --- MAIN APP SCREEN (Hidden by default) --- */
+        #app-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .user-info {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .logout-btn {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background-color: #e05c5c;
+        }
+
+        /* Card Container and 3D Animation Settings */
+        .card-container {
+            width: 100%;
+            max-width: 800px;
+            height: 526px;
+            perspective: 1000px; 
+            cursor: pointer;
+            margin-bottom: 30px;
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .card-container.is-flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        /* Front and Back Card Common Properties */
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Front Side (English) */
+        .card-front {
+            background-color: white;
+            color: black;
+        }
+
+        /* Back Side (Turkish) */
+        .card-back {
+            background-color: #91c2af;
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .card-title {
+            font-size: 40px;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        .card-word {
+            font-size: 60px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* Buttons */
+        .controls {
+            display: flex;
+            gap: 50px;
+            margin-bottom: 30px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 80px;
+            transition: transform 0.2s;
+        }
+
+        .icon-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .study-btn {
+            background-color: white;
+            border: 2px solid #ccc;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .study-btn:hover {
+            background-color: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- AUTHENTICATION SCREEN -->
+    <div id="auth-screen">
+        <h1>LinguaFlip</h1>
+        <p>Learn words faster!</p>
+        <input type="text" id="username" class="auth-input" placeholder="Username" autocomplete="off">
+        <input type="password" id="password" class="auth-input" placeholder="Password">
+        <br>
+        <button onclick="login()" class="auth-btn">Login</button>
+        <button onclick="register()" class="auth-btn">Register</button>
+    </div>
+
+    <!-- MAIN APPLICATION SCREEN -->
+    <div id="app-screen">
+        <div class="user-info">
+            <span id="welcome-msg">Welcome, User!</span>
+            <button onclick="logout()" class="logout-btn">Logout</button>
+        </div>
+
+        <div class="card-container" id="flashcard" onclick="flipCard()">
+            <div class="card-inner" id="card-inner">
+                <div class="card-front">
+                    <div class="card-title">English</div>
+                    <div class="card-word" id="word-front">word</div>
+                </div>
+                <div class="card-back">
+                    <div class="card-title">Turkish</div>
+                    <div class="card-word" id="word-back">translation</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button onclick="isUnknown()" class="icon-btn" id="btn-wrong">❌</button>
+            <button onclick="isKnown()" class="icon-btn" id="btn-right">✅</button>
+        </div>
+
+        <button onclick="loadUnknowns()" class="study-btn" id="deck-btn">Study what you don't know.</button>
+    </div>
+
+    <script>
+        // --- DEFAULT DATA ---
+        const defaultData = [
+            {"English": "part", "Turkish": "bölüm"},
+            {"English": "history", "Turkish": "tarih"},
+            {"English": "search", "Turkish": "arama"},
+            {"English": "only", "Turkish": "sadece"},
+            {"English": "police", "Turkish": "polis"},
+            {"English": "thought", "Turkish": "düşünce"},
+            {"English": "morning", "Turkish": "sabah"}
+        ]; // Add your words here
+
+        // --- DATABASE & SESSION SIMULATION ---
+        let usersDB = JSON.parse(localStorage.getItem("linguaflip_users")) || {};
+        let currentUser = localStorage.getItem("linguaflip_active_user") || null; 
+
+        // Application variables
+        let toLearn = [];
+        let currentCard = {};
+        let currentDeck = "main"; // "main" or "unknowns"
+        
+        // DOM Elements
+        const authScreen = document.getElementById("auth-screen");
+        const appScreen = document.getElementById("app-screen");
+        const usernameInput = document.getElementById("username");
+        const passwordInput = document.getElementById("password");
+        const cardContainer = document.getElementById("flashcard");
+        const wordFront = document.getElementById("word-front");
+        const wordBack = document.getElementById("word-back");
+        const welcomeMsg = document.getElementById("welcome-msg");
+        const deckBtn = document.getElementById("deck-btn");
+
+        // --- INITIALIZATION ---
+        function init() {
+            // Check if a user is already logged in (Session Persistence)
+            if (currentUser && usersDB[currentUser]) {
+                authScreen.style.display = "none";
+                appScreen.style.display = "flex";
+                welcomeMsg.innerText = `Welcome, ${currentUser}!`;
+                loadMainDeck();
+            } else {
+                authScreen.style.display = "block";
+                appScreen.style.display = "none";
+            }
+        }
+
+        // --- AUTHENTICATION LOGIC ---
+        function register() {
+            const user = usernameInput.value.trim();
+            const pass = passwordInput.value.trim();
+
+            if (user === "" || pass === "") {
+                alert("Please enter a username and password.");
+                return;
+            }
+
+            // PREVENT DUPLICATE USERNAMES
+            if (usersDB[user]) {
+                alert("This username is already taken! Please choose another one or login.");
+                return;
+            }
+
+            // Create new user (with their own main word list and an empty unknowns list)
+            usersDB[user] = {
+                password: pass,
+                mainDeck: [...defaultData],
+                unknownsDeck: []
+            };
+
+            saveDB();
+            alert("Registration successful! You can now login.");
+        }
+
+        function login() {
+            const user = usernameInput.value.trim();
+            const pass = passwordInput.value.trim();
+
+            if (user === "" || pass === "") {
+                alert("Please enter your username and password.");
+                return;
+            }
+
+            if (usersDB[user] && usersDB[user].password === pass) {
+                // Login successful
+                currentUser = user;
+                localStorage.setItem("linguaflip_active_user", currentUser); // Keep user logged in
+                
+                authScreen.style.display = "none";
+                appScreen.style.display = "flex";
+                welcomeMsg.innerText = `Welcome, ${currentUser}!`;
+                
+                // Load the user's saved data
+                loadMainDeck();
+            } else {
+                alert("Incorrect username or password!");
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem("linguaflip_active_user"); // Clear session
+            usernameInput.value = "";
+            passwordInput.value = "";
+            appScreen.style.display = "none";
+            authScreen.style.display = "block";
+            cardContainer.classList.remove("is-flipped");
+        }
+
+        function saveDB() {
+            localStorage.setItem("linguaflip_users", JSON.stringify(usersDB));
+        }
+
+        // --- FLASHCARD LOGIC ---
+        function loadMainDeck() {
+            toLearn = usersDB[currentUser].mainDeck;
+            currentDeck = "main";
+            deckBtn.innerText = "Study what you don't know.";
+            nextCard();
+        }
+
+        function nextCard() {
+            cardContainer.classList.remove("is-flipped");
+
+            setTimeout(() => {
+                if (toLearn.length === 0) {
+                    if (currentDeck === "main") {
+                        alert("Congratulations! You have finished your main list.");
+                    } else {
+                        alert("You've learned all your unknown words! Returning to main list...");
+                        loadMainDeck(); 
+                        return;
+                    }
+                    wordFront.innerText = "Done!";
+                    wordBack.innerText = "Finished!";
+                    return;
+                }
+
+                const randomIndex = Math.floor(Math.random() * toLearn.length);
+                currentCard = toLearn[randomIndex];
+
+                wordFront.innerText = currentCard.English;
+                wordBack.innerText = currentCard.Turkish;
+            }, 150);
+        }
+
+        function flipCard() {
+            if (toLearn.length === 0) return; // Disable flipping if list is empty
+            cardContainer.classList.toggle("is-flipped");
+        }
+
+        function isKnown() {
+            if (toLearn.length === 0) return;
+
+            // Remove the known word from the currently active deck
+            toLearn = toLearn.filter(word => word.English !== currentCard.English);
+
+            if (currentDeck === "main") {
+                usersDB[currentUser].mainDeck = toLearn;
+            } else {
+                usersDB[currentUser].unknownsDeck = toLearn;
+            }
+
+            saveDB();
+            nextCard();
+        }
+
+        function isUnknown() {
+            if (toLearn.length === 0) return;
+
+            // Add to "Unknowns" list only if currently studying the main deck
+            if (currentDeck === "main") {
+                const unknowns = usersDB[currentUser].unknownsDeck;
+                
+                // Prevent duplicate entries in unknowns deck
+                const exists = unknowns.find(word => word.English === currentCard.English);
+                if (!exists) {
+                    unknowns.push(currentCard);
+                    saveDB();
+                }
+            }
+            nextCard();
+        }
+
+        function loadUnknowns() {
+            // Return to main list if already studying unknowns
+            if (currentDeck === "unknowns") {
+                loadMainDeck();
+                return;
+            }
+
+            const unknowns = usersDB[currentUser].unknownsDeck;
+            
+            if (unknowns.length === 0) {
+                alert("Your unknowns list is currently empty!");
+            } else {
+                toLearn = unknowns;
+                currentDeck = "unknowns";
+                deckBtn.innerText = "Return to Main List";
+                nextCard();
+                alert("Switched to the deck of words you don't know!");
+            }
+        }
+
+        // Run the app logic when the page loads
+        window.onload = init;
+    </script>
+</body>
+</html>
